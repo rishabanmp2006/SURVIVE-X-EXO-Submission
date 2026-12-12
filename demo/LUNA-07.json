@@ -1,0 +1,75 @@
+{
+  "mission": {
+    "mission_id": "LUNA-07",
+    "title": "SHACKLETON EXPEDITION",
+    "revision": 1,
+    "schema_version": "exo-mission-v2",
+    "safety_notice": "These simulated limits and exercises are not approved astronaut life-support instructions.",
+    "description": "Invented analog training mission",
+    "objectives": [
+      "Conduct an analog geological survey near Shackleton crater, collect three samples, manage simulated resources and return to the designated base."
+    ],
+    "tasks": [],
+    "phases": [],
+    "waypoints": [],
+    "required_equipment": [],
+    "contingency_procedures": [
+      {
+        "contingency_id": "L07-COMM-01",
+        "title": "Communication Blackout Exercise",
+        "trigger_condition": "Communication blackout",
+        "steps": [
+          "Confirm communication status.",
+          "Record incident time.",
+          "Review the latest reliable position and resource readings.",
+          "Identify unavailable information.",
+          "Review the incident report.",
+          "Approve report queuing.",
+          "Confirm receiver acknowledgement after connectivity returns."
+        ],
+        "doc_refs": [
+          "FIELD-07"
+        ]
+      }
+    ],
+    "resource_config": {
+      "oxygen": {
+        "capacity": 120,
+        "rate": 0,
+        "warning": 33.333333333333336,
+        "critical": 20.833333333333332
+      },
+      "power": {
+        "capacity": 100,
+        "rate": 0,
+        "warning": 30,
+        "critical": 15
+      }
+    }
+  },
+  "documents": [
+    {
+      "doc_id": "FIELD-07",
+      "title": "Expedition brief",
+      "sections": [
+        {
+          "heading": "Survey objective",
+          "body": "Conduct an analog geological survey near Shackleton crater, collect three samples, manage simulated resources and return to the designated base."
+        },
+        {
+          "heading": "Field assignments",
+          "body": "Mission commander: Orion\nBase station: HAB-07\nRover designation: EXR-02\nCrew size: 2 members\nExpedition duration: 90 minutes\nGeological sample target: 3\nCommunication check-in interval: 10 minutes"
+        },
+        {
+          "heading": "Simulated allocations",
+          "body": "Oxygen allocation: 120 units per crew member\nOxygen warning threshold: 40 units\nOxygen critical threshold: 25 units\nRover battery capacity: 100 units\nRover battery warning threshold: 30%\nRover battery critical threshold: 15%"
+        },
+        {
+          "heading": "L07-COMM-01 \u2014 Communication Blackout Exercise",
+          "body": "1. Confirm communication status.\n2. Record incident time.\n3. Review the latest reliable position and resource readings.\n4. Identify unavailable information.\n5. Review the incident report.\n6. Approve report queuing.\n7. Confirm receiver acknowledgement after connectivity returns."
+        }
+      ]
+    }
+  ],
+  "training_signature": "ZZTIrhor0kc/BK2Knd7bPV0CrIg4VjEfG306jqHSqj1uWyMpBDPTO6Q+JyTgQMdAtPoZf288sXy5zmex8snC4ncTOsPs09W0yDRyZJnE/bsKEzxFtu5ZB7yX8kmiBUzuiYyZA6P2N+XMl8B+5W6qz3HA0opSEH9ocQoy7QBVxFqBVrgeMxdikR/RgSN1Tqkz+jxETzP69u8KI/1BTGfBIQoHNcqr+Fc0iiXeVF7U34SfbkN0CUXIby53GiOCuPhGy0FZNjnJMBVhTjj00nRllK3WFJ59P2iodGzLJ1t38fMKPyWLgbJCOW3pHS/LE1DCd/EG71rqSvZZZEgyDCTinA=="
+}

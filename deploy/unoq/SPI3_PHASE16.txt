@@ -1,0 +1,185 @@
+EXO Phase 1.6 | 10 December 2026 | USB/ADB only
+
+State
+The live MCU advertised SX3:1:512:1 (Phase 1.5 headless). No upload or
+service change was made. USB stage /home/arduino/exo-16.QqpOhQ/final/host
+contains the tested Python code and ARM64 libexo_gl.so. The parent directory holds the release archives. No live production files are replaced.
+
+Safety and readiness
+The installed Arduino Zephyr 1.1.0 overlay, lines 357 and 424, labels PG13
+Internal SPI RDY. The live Linux mcu@0 under spi@4a94000 has only name,
+reg and compatible. The Linux DT and gpioinfo do not link any of the three
+chips' lines to RDY. PG13's Linux offset and consumer remain unresolved.
+No GPIO was requested. No DMA, core, permission or UART changes.
+Only 1 and 2 MHz are accepted. All hardware paths require at least 2000 us
+between transactions. The 960-byte path has not been electrically verified.
+
+Firmware                    Flash bytes   Static RAM    Arithmetic remainder
+default (off)                    355668       100556        161588
+compat (v1 512 headless)         361136       185668         76476
+sync (v2 960 synchronous)        361272       186692         75452
+headless (v2 960 deferred)       361800       189084         73060
+graphics (v2 960 deferred)       362480       189584         72560
+Limits 786432 / 262144. Default image SHA matches the prior disabled build.
+No new dynamic frame allocations. Deferred builds reserve static 3072-byte
+RX and 2048-byte decoder stacks, one 38566-byte compressed slot, shared
+38400-byte output, two 512-byte palettes and two 960-byte wire blocks.
+The existing 320x16 and 81x81 canvases require 23362 bytes of pixel storage
+and RouterBridge requests a 4096-byte stack. Allocator, thread pool, String,
+JSON and RPC overhead are additional. Static remainder is not free heap.
+CONFIG_THREAD_STACK_INFO=y but INIT_STACKS and SYS_HEAP_RUNTIME_STATS are
+off, so no stack watermark or exact live heap margin is asserted.
+
+Protocol
+UART sx_spi3 advertises version, block, mode and session before spidev opens.
+v1 is 512/472 and v2 is 960/920. Header and CRC layout follow Phase 1.5.
+V2 codec 3 is 120x90 RGB332 indexed + LZ4 with a 512-byte RGB565 palette.
+The receiver locks the encoded slot until the worker finishes. It rearms
+with BUSY while the worker validates CRC and decodes. No new frame data
+is admitted while decoding. The display pins a surface and its palette
+during painting. A newer indexed frame may replace only the unpinned half.
+Raw/lossless need both halves and cannot overwrite a pinned surface.
+Only the Arduino loop owns SPI2. Presentation clips the 4:3 mapping at
+y=26..184 for the existing HUD. No raw 320x240 buffer. A commit means
+decoded and validated. It is not an LCD presentation acknowledgement.
+
+ACK bytes 40..123 contain PR16, block, deferred flag and six little-endian
+(sum_us,count,boot_peak_us) triples. MCU cycles are differenced before
+conversion. Driver duration includes waiting for clocks, not just wire time.
+Idle waits over the 32-bit cycle wrap (26.84 s at 160 MHz) are ambiguous.
+Rearm spans driver return to next call preparation. Host durations overlap:
+poll includes pacing, ioctl and ACK parsing, commit wait includes guard and
+poll. Only the synchronized builds retain the 12 ms guard. Deferred builds
+poll at the configured gap up to 12 times within the 3-second frame deadline.
+The synchronous driver still requires incoming clocks. No GPIO busy wait.
+Adaptive mode requires v2 indexed, successive camera changes <250 ms apart
+and a measured full-size transfer slower than the configured FPS budget.
+It restores 160x120 after 300 ms idle. Repeated unchanged views do not stream.
+The renderer uses one pbuffer and changes the viewport and readback size.
+
+Benchmark --overlap renders one prospective scripted motion sample on the
+EGL owner thread while the sender owns the current transfer. There is at
+most one outstanding submission. Acknowledgements remain mandatory. P95
+includes the wait behind the previous transfer and can grow even when
+throughput improves. This option measures the headless producer/transport
+pipeline. The handheld remains event-driven and skips unchanged views.
+--near oscillates over +/-30 degrees of longitude instead of a global sweep.
+
+Mac preflight (repository root, bash)
+set -eu
+D="$PWD/build/phase16"
+R="$HOME/EXO-SPI3-RECOVERY"
+SERIAL=1489185379
+PORT=/dev/cu.usbmodem14891853792
+S=/home/arduino/exo-16.QqpOhQ/final/host
+PY=/home/arduino/survive-x-exo-v2/.venv/bin/python
+M=$(mktemp -d /private/tmp/exo16.XXXXXX)
+(cd "$D" && shasum -a 256 -c SHA256SUMS)
+tar -xzf "$D/spi16-mcu.tar.gz" -C "$M"
+(cd "$M" && shasum -a 256 -c SHA256SUMS)
+adb -s "$SERIAL" get-state
+arduino-cli core list
+arduino-cli board list
+test -c "$PORT"
+adb -s "$SERIAL" shell "cd $S && sha256sum -c SHA256SUMS && systemctl is-active exo-v2.service"
+
+If the temporary USB stage no longer exists, restage without touching EXO:
+S=$(adb -s "$SERIAL" shell 'mktemp -d /home/arduino/exo-16.XXXXXX' | tr -d '\r')
+test -n "$S"
+adb -s "$SERIAL" push "$D/spi16-host.tar.gz" "$D/spi16-mcu.tar.gz" "$D/SHA256SUMS" "$S/"
+adb -s "$SERIAL" shell "set -e; cd $S; sha256sum -c SHA256SUMS; mkdir host; cd host; tar xzf ../spi16-host.tar.gz; sha256sum -c SHA256SUMS; ln -s /home/arduino/survive-x-exo-v2/data data; ln -s /home/arduino/survive-x-exo-v2/mission_control mission_control; make -C exo_render"
+S="$S/host"
+
+Baseline, safe on the existing headless v1 firmware
+adb -s "$SERIAL" shell "cd $S && $PY -B -m exo_render.spi_bench --block 512 --mhz 2 --gap-us 2000 --seconds 60 --codecs --motion" >"$D/v1.jsonl"
+
+To reproduce the longer 512-byte near-side overlap comparison, run the same
+baseline command with --seconds 120 --motion --near --overlap instead of
+--seconds 60 --codecs --motion. Raw safety preflight precedes motion.
+
+MANUAL ONLY after separate explicit upload authorization. Confirm the board,
+port and installed core 1.1.0. The app-only OpenOCD recipe fails on a
+loader mismatch and verifies the user image at 0x08100000. Never fall back
+to a loader-writing recipe. No service stop required by these commands.
+Program only one named build per step. Wait for Router reconnect after each.
+
+upload_exo_app() {
+  arduino-cli upload -v -p "$PORT" -b arduino:zephyr:unoq \
+    --upload-property "tools.remoteocd.upload.artifacts.openocd_cfg=$M/spi16_app_only.cfg" \
+    --upload-property "upload.artifacts.openocd_cfg=$M/spi16_app_only.cfg" \
+    --input-dir "$1" "$M/unoq_sketch"
+}
+bench_exo_960() {
+  adb -s "$SERIAL" shell "cd $S && $PY -B -m exo_render.spi_bench --block 960 --mhz 2 --gap-us 2000 $*"
+}
+
+1. Use v1.jsonl as the reference. Optional compat build adds the PR16 counters.
+2. upload_exo_app "$M/sync"
+   bench_exo_960 --seconds 60 --codecs --motion >"$D/960-sync.jsonl"
+3. upload_exo_app "$M/headless"
+   bench_exo_960 --seconds 60 --codecs --motion >"$D/960-worker.jsonl"
+4. Keep headless installed. Compare full-size and adaptive motion.
+   bench_exo_960 --seconds 60 --adaptive --near --overlap >"$D/960-adaptive.jsonl"
+5. bench_exo_960 --seconds 600 --codecs --adaptive --near --overlap >"$D/960-soak.jsonl"
+   Raw runs first. Each requested workload runs for the specified duration.
+   Each run probes sx_mag_telemetry concurrently. Require zero CRC, gaps,
+   timeouts, driver, ACK and UART errors and acknowledged == completed.
+   Compare useful_fps, mean_payload, small_frames, commit_p95_ms and
+   uart_p95_ms. Stop on failure. Do not shorten the gap or increase SCK.
+
+Graphics image is separately gated (upload_exo_app "$M/graphics"). Do not
+activate it without approval and successful headless qualification. The
+matching host requires the staged unoq_bridge.py, wokwi/display_adapter.py
+and exo_render directory with its compiled library. Optional environment:
+EXO_SPI3_GRAPHICS=1 EXO_SPI3_BLOCK=960 EXO_SPI3_CODEC=indexed
+EXO_SPI3_MHZ=2 EXO_SPI3_GAP_US=2000 EXO_SPI3_FPS=15 EXO_SPI3_ADAPTIVE=1
+The live service was not modified. Reconnect LCD before measuring presentation.
+
+Recovery after authorization, using the same Mac shell
+For the previously qualified Phase 1.5 headless build:
+echo "3e9689b9335f2c3db004388249095ee7047e4e6aa1799520ae6bad747ffc08bf  $R/headless/unoq_sketch.ino.elf-zsk.bin" | shasum -a 256 -c -
+upload_exo_app "$R/headless"
+
+For the original pre-SPI3 application instead:
+OLD="$R/recovery/cached"
+echo "d40fce1545160cd47378ea6ea1849cbb275a6b97e42ec63094f5a4dc0c96b9a1  $OLD/unoq_sketch.ino.elf-zsk.bin" | shasum -a 256 -c -
+upload_exo_app "$OLD"
+adb -s "$SERIAL" shell 'systemctl is-active exo-v2.service && curl -fsS http://127.0.0.1:8765/health'
+
+The full 2097152-byte live backup stays in ~/EXO-SPI3-RECOVERY. Its 347048
+bytes at file offset 1048576 matched the original digest above. Do not write
+the full dump. The original firmware lacks sx_spi3, so use normal vector UI.
+
+Validation results / 10 December 2026
+
+Measured on UNO Q, 512-byte Phase 1.5 receiver, 2 MHz and 2000 us gap.
+Native host indexed packing uses byte-table translation and integer OR.
+Workload                     Seconds  Commits   FPS    Bytes/frame   P95 ms
+Raw                             15        39    2.577    38400       391.024
+LZ4 pre-rendered                15       120    7.989    10965.7     144.960
+Indexed pre-rendered            15       255   16.982     3909.3      73.088
+Indexed live global sweep       15       282   18.797     2923.1      77.333
+Indexed live near side         120      1706   14.214     4603.4      77.792
+Indexed near side, overlap     120      1830   15.248     4607.4     142.017
+
+All six measured rows had zero failed frames, CRC errors, gaps, timeouts,
+driver faults and UART errors. The two near-side runs used 160x120 throughout,
+with 526 and 525 successful UART calls. Overlap improved throughput by 7.3%
+at the cost of higher frame age. It is opt-in for predictable benchmark motion.
+A separate initial 10-second raw probe committed 26 frames but recorded one
+timeout increment. The original preflight snapshot could not identify when
+it originated. Subsequent runs record both initial and settled counters.
+On-device viewport switching 160x120 -> 120x90 -> 160x120 passed. Service
+and HTTP health checks were active after testing. No physical LCD measurement.
+
+Host simulation only: the v2 parser test under an artificial 4 ms inter-block
+gap committed 26 frames including 24 small views. This does not measure
+physical v2 speed. A 3909-byte payload needs five v2 data blocks. If two
+commit polls suffice, 7 x (3.84 + 2) ms gives a 24.46 FPS ceiling before
+software, rendering, driver and display overhead. No v2 hardware claim.
+
+Regression suite: 362 Python tests, 359 passed, three skipped. Three browser
+scripts passed. Wokwi check_bridge passed. The same four legacy failures as
+1.5 remain: replay fixture, chat label, delta primitive, latency stage 2.
+Raw logs are under build/phase16/checks. Package script:
+.venv/bin/python deploy/unoq/package_spi16.py

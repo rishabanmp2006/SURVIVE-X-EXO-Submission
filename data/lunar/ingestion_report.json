@@ -1,0 +1,70 @@
+{
+  "imported_at": "2026-11-26T13:51:54.675550+00:00",
+  "duration_sec": 0.1985,
+  "dataset_revision": "usgs-moon-2026-11-26",
+  "crs": "Moon_2000_IAU_IAG_Mean_Sphere",
+  "planetary_radius_m": 1737400.0,
+  "longitude_convention": "signed [-180, +180) East-positive",
+  "source_archives": {
+    "usgs_zip": "/Users/kavya/SURVIVE-X-EXO/data/lunar/raw/MOON_nomenclature_center_pts.zip",
+    "usgs_zip_sha256": "673d1e6ea54cfcd2127300835648ea43b8f5bc8dbc45262034f5dfb601afba6b",
+    "landing_sites_json": "/Users/kavya/SURVIVE-X-EXO/data/lunar/raw/lunar_landing_sites.json",
+    "landing_sites_sha256": "dcae0b0ed14129bb7611345c9f640f687f07f32de8f30b8d5101c6fb3c132361"
+  },
+  "output_database": {
+    "path": "/Users/kavya/SURVIVE-X-EXO/data/lunar/processed/lunar_exo.sqlite",
+    "size_bytes": 5488640,
+    "size_mb": 5.234,
+    "sha256": "9a79f30f01c19ebf63248a3f81c49616880d38b9d18a03dbe35854e605565aa4",
+    "index_overhead_bytes": 1368064,
+    "index_sizes_bytes": {
+      "idx_aliases_key_fid": 188416,
+      "idx_features_cat_coords": 364544,
+      "idx_features_clean_norm": 270336,
+      "idx_features_coords": 233472,
+      "idx_features_name_norm": 270336,
+      "idx_landing_coords": 4096,
+      "idx_landing_name_norm": 4096,
+      "sqlite_autoindex_landing_sites_1": 4096,
+      "sqlite_autoindex_lunar_features_1": 131072
+    }
+  },
+  "feature_counts": {
+    "total_source_records": 9087,
+    "imported_records": 9087,
+    "rejected_records": 0,
+    "duplicate_id_records": 0,
+    "duplicate_exact_name_records": 0,
+    "missing_or_zero_diameter_nulled": 4,
+    "anomalous_source_bbox_nulled": 55,
+    "by_category": {
+      "Satellite Crater": 7064,
+      "Crater": 1615,
+      "Rima": 112,
+      "Astronaut Feature": 81,
+      "Mons": 58,
+      "Dorsum": 39,
+      "Mare": 22,
+      "Lacus": 21,
+      "Catena": 20,
+      "Vallis": 14,
+      "Sinus": 12,
+      "Promontorium": 9,
+      "Rupes": 8,
+      "Statio": 6,
+      "Palus": 3,
+      "Albedo Feature": 1,
+      "Planitia": 1,
+      "Oceanus": 1
+    },
+    "by_approval": {
+      "Adopted by IAU": 9087
+    },
+    "rejected_samples": []
+  },
+  "landing_site_counts": {
+    "total_source_sites": 28,
+    "imported_sites": 28,
+    "rejected_sites": 0
+  }
+}

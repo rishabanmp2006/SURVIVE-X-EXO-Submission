@@ -1,0 +1,35 @@
+ATLAS offline assets
+
+The eight RGB maps in this directory are adapted from Solar System Scope
+by INOVE, https://www.solarsystemscope.com/textures/.
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+EXO resampled the source images to 512 x 256 and stored packed, north-first
+RGB888. Equirectangular maps illustrate the bodies. The source publisher
+documents color enhancement and synthetic infill in unmapped regions.
+
+mercury.rgb https://www.solarsystemscope.com/textures/download/2k_mercury.jpg
+venus.rgb   https://www.solarsystemscope.com/textures/download/2k_venus_atmosphere.jpg
+earth.rgb   https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg
+mars.rgb    https://www.solarsystemscope.com/textures/download/2k_mars.jpg
+jupiter.rgb https://www.solarsystemscope.com/textures/download/2k_jupiter.jpg
+saturn.rgb  https://www.solarsystemscope.com/textures/download/2k_saturn.jpg
+uranus.rgb  https://www.solarsystemscope.com/textures/download/2k_uranus.jpg
+neptune.rgb https://www.solarsystemscope.com/textures/download/2k_neptune.jpg
+
+Moon reuses data/lunar/lroc-1024.gray, adapted from NASA SVS CGI Moon Kit
+https://svs.gsfc.nasa.gov/4720/ (NASA SVS, Ernie Wright, LROC/LOLA teams).
+See FINAL_UX_AND_LUNAR_MAP_REPORT.md and data/lunar/ingestion_report.json.
+
+Physical facts and reference conventions:
+https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html
+Gravity and temperature for giants use the NASA cloud-level reference.
+Rotation is sidereal; an Earth day is the unit of the orbit figures.
+Environmental descriptions are qualitative educational summaries.
+
+Planetary feature names and rounded locations draw on the IAU/USGS
+Gazetteer of Planetary Nomenclature, https://planetarynames.wr.usgs.gov/.
+Earth features use rounded representative geographic points. Gas and ice
+giant features refer to latitude bands; longitude is not tracked.
+Mission planning requires authoritative maps and certified navigation data.

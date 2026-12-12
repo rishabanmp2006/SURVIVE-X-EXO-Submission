@@ -1,0 +1,4 @@
+pillow>=11.0.0
+pygame>=2.6.0
+requests>=2.32.0
+-r deploy/unoq/mission_control_requirements.txt

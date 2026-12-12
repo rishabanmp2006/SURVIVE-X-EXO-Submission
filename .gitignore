@@ -1,0 +1,70 @@
+# Local environments and caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Large AI model files
+*.gguf
+*.ggml
+
+# Private/local runtime data
+.env
+.env.*
+.survivex-sound
+calibration/
+logs/
+
+# Private store created by the handheld Journey Log
+survivex-journeys.sqlite*
+
+# Generated offline GeoNames index
+/places_world.db
+/.world-build-*/
+/geonames-sources/
+/places_world.db.gz
+
+# Local backups and presentation assets
+/backups/
+/presentation/
+
+# SQLite journals and temporary artifacts
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.tmp
+*.tmp.*
+
+# Build artifacts
+build/
+.arduino/
+
+
+# EXO device state and pairing sessions
+/exo_ai_history.sqlite
+/exo_systems.sqlite
+/exo_mission_state.json
+/exo_progress_*.json
+/exo_pin.json
+
+# Submission exclusions
+*.key
+*.gguf
+*.ggml
+*.log
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+.env
+.env.*
+/places_world.db
+/places_world.grid
+/build/
+/exercises/
+/recovery*/
+/waypoints.json
+/bench_compass_cal.json

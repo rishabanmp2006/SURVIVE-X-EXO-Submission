@@ -1,0 +1,74 @@
+{
+  "mission_id": "LUNA-01",
+  "disclaimer": "Fictional terrestrial analogue engineering documentation for software demonstration only. Not official NASA or flight-certified guidance.",
+  "documents": [
+    {
+      "doc_id": "DOC-LUNA01-OPS",
+      "title": "LUNA-01 Analogue Deployment Brief (Fictional Demo)",
+      "version": "2.0",
+      "phase_id": "PHASE-1",
+      "sections": [
+        {
+          "heading": "1. Purpose & Scope",
+          "body": "LUNA-01 exercises EXO Mission Core V2, Mission Guard V2 conditional branching, Mission Document Library, SQLite continuity, Black Box event logging, and the 320x240 embedded handheld simulator without requiring an LLM."
+        },
+        {
+          "heading": "2. Illustrative Waypoints",
+          "body": "WP-HAB-00 (-89.4500, 124.2000) and WP-SURV-01 (-89.4385, 124.2650) are fictional lunar south-polar analogue coordinates used strictly for Stage 2 software demonstration."
+        },
+        {
+          "heading": "3. Autonomous Blackout Protocol",
+          "body": "When Earth communication is unavailable in Simulation Controller, select COMM_BLACKOUT in task L01-P4-03 to route execution through autonomous local storage task L01-P4-04B."
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-LUNA01-INST",
+      "title": "Simulated Instrument SXP-01 Field Notes",
+      "version": "2.0",
+      "phase_id": "PHASE-3",
+      "task_id": "L01-P3-01",
+      "sections": [
+        {
+          "heading": "1. Equipment Summary",
+          "body": "SXP-01 is a fictional surface environmental sensor fixture representing a tripod-mounted instrument payload in this software analogue test."
+        },
+        {
+          "heading": "2. Readiness Evaluation",
+          "body": "At task L01-P3-02, declare READY if simulated inspection succeeds, or FAULT_DETECTED if an anomaly or simulated fault is present."
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-LUNA01-FAULT",
+      "title": "SXP-01 Fictional Diagnostic & Contingency Procedure",
+      "version": "2.0",
+      "phase_id": "PHASE-3",
+      "task_id": "L01-P3-03B",
+      "contingency_id": "CONT-SXP01-FAULT",
+      "sections": [
+        {
+          "heading": "1. Fictional Fault Isolation",
+          "body": "If L01-P3-02 records FAULT_DETECTED, Mission Guard locks normal deployment (L01-P3-03A) and unlocks diagnostic branch L01-P3-03B."
+        },
+        {
+          "heading": "2. Diagnostic Outcomes",
+          "body": "DIAGNOSTIC_PASSED unlocks recovery deployment L01-P3-03C. DIAGNOSTIC_FAILED activates CONT-SXP01-STOW and unlocks stowage task L01-P3-03D."
+        }
+      ]
+    },
+    {
+      "doc_id": "DOC-LUNA01-RET",
+      "title": "Return & Habitat Closeout Analogue Checklist",
+      "version": "2.0",
+      "phase_id": "PHASE-5",
+      "task_id": "L01-P5-01",
+      "sections": [
+        {
+          "heading": "1. Return Verification",
+          "body": "Confirm tools stowed, verify return bearing toward WP-HAB-00, and inspect Black Box evidence before closing LUNA-01."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+SURVIVE-X EXO Phase 1.5 / SPI3 operator notes / 10 December 2026
+
+STATUS AND RECOVERY BOUNDARY
+
+Local implementation and packaging only. No live upload, service change,
+permission change, board benchmark or LCD test. SSH was unreachable and ADB
+listed no board. No physical presentation can be confirmed with LCD unplugged.
+
+The local Zephyr 1.1.0 UNO Q overlay has a deferred SPI3 device@0 with
+zephyr,spi-slave. The compiled configuration enables SPI_SLAVE, STM32
+interrupt and async SPI. Generated DT marks SPI3 okay, FIFO size 8, FIFO
+max transfer 1023. The actual driver and 512-byte full duplex rearming
+still need target measurements. The device is initialized explicitly.
+The synchronous receive call can sleep waiting for clocks. Only the dedicated
+thread waits. Expiration is checked on the next received block. No timer
+forces the driver out of a stalled partial electrical transaction. If fresh
+polls cannot resync, stop the sender and recover the receiver before retrying.
+
+Evidence on upload history
+* clean_and_deploy_v2.sh and deploy_v2_unoq.sh run arduino-cli upload with
+  --input-dir after compiling locally on the board. The latter has a ttyHS1
+  fallback. docs/reports/STAGE_6_6_3_RENDER.md gives an older ttyHS1 example.
+  STAGE_02_LUNAR_INTERFACE_REPORT.md marks the actual upload pending.
+  No successful upload transcript for the current board was available.
+* Installed boards.txt selects remoteocd. platform.txt uses ADB with the
+  discovered serial, the core loader ELF and the dynamic .elf-zsk.bin file.
+  flash_sketch.cfg can write the loader if it differs and writes the sketch
+  at 0x08100000. The UART Router /dev/ttyHS1 is not selected here.
+* The pre-edit rebuild, retained Phase 1 image and SPI-disabled rebuild
+  all have SHA-256 a976de06b8f64c4c4fc646ff952c1a8d43d34534db94b4568975bedaa648fe3a.
+  The older 347048-byte cached image differs. Neither is proven to be the
+  installed image. The MCU archive contains both, the original sources,
+  core loader, configuration, tool versions, compiler options, maps, logs,
+  candidate images and checksums. Preserve it outside the target.
+* Do not flash until the working board's successful upload record and
+  matching recovery image/loader have been established, or an independently
+  validated recovery build and upload path are available. The baseline
+  command below specifically restores the pre-edit source rebuild. It makes
+  no claim to restore an unknown live image. Retain a separate copy of the
+  live board build and recent deployment logs before making any change.
+
+WHAT CHANGED
+
+unoq_sketch/exo_spi_frame.h is shared by the MCU and host C++ simulation.
+exo_spi3.h owns SPI3 and a 3072-byte Zephyr thread stack. unoq_sketch.ino
+registers sx_spi3 only when compiled with EXO_SPI3=1 (headless) or 2
+(graphics). Default 0 compiles everything out. No changes to sx_part,
+sx_event, sensor configuration, UART settings or SPI2 transfer routines.
+Mode 1 never sends test pixels to the TFT. Existing firmware initialization,
+normal vector UI and polling remain in place. No LCD feedback is required.
+
+exo_render/spi3.py uses SPI_IOC_MESSAGE(1), mode 0, 8-bit words, exclusive
+advisory flock and an OF-compatible check. Only the dedicated MCU device
+is opened. Raw output is 160x120 little-endian RGB565. LZ4 uses one raw
+block. Indexed mode uses a 512-byte RGB565 palette followed by an LZ4
+block of RGB332 indices. Quantization is lossy. Worst cases are 38566
+bytes (RGB565 LZ4) and 19803 (indexed including palette). No 320x240
+framebuffer. One encoded slot plus one 38400-byte decoded slot.
+The frame is not published before exact length, chunk and whole encoded
+frame CRC, and bounded decode checks. The decoder rejects invalid distances,
+truncation and output overrun. The decoded slot is protected during painting.
+
+The 512-byte wire format has a 36-byte little-endian header, up to 472
+payload bytes, zero padding, then IEEE CRC32 over the first 508 bytes.
+Header fields are SX3 + byte 1, type (poll/data), codec, two reserved zero
+bytes, then u32 boot key, sequence, view grant, encoded size, offset, whole
+encoded CRC32 and payload length. The key identifies an MCU session and
+is not authentication. UART sx_spi3 returns WAIT or SX3:1:512:mode:key.
+MISO carries the previous result, magic SA3 + byte 1, status/mode/seen/active,
+key, sequence, next offset, commits, CRC errors, sequence gaps, expiries and
+driver faults, padded and CRC-protected. A final poll fetches the commit.
+Only newer offset-zero sequences replace partial work. Half-range ordering
+allows wrap. The 500 ms inter-chunk timeout rejects continuation after idle.
+A commit confirms validated decoding only. It does not confirm SPI2 output.
+
+unoq_bridge.py and wokwi/display_adapter.py tag only negotiated ATLAS
+snapshots. exo_render/atlas_stream.py maintains a single latest view, drops
+superseded work, retries once after sequence resync and releases EGL and
+spidev on exit. The worker sends only changed acknowledged views. The MCU
+checks the UART session CRC XOR acknowledged frame ID. The Arduino loop
+alone expands pixels 2x into the existing band, clipping the viewport to
+rows 26..184 to keep the native header and controls, then overlays the
+selected site name. Loss of capability leaves the vector finder operational.
+Graphics defaults off. A failed worker logs a fallback until reconnect.
+No other application needs the native library or SPI3.
+
+MEASUREMENTS AND LIMITS
+
+Build                 Program / 786432    Static RAM / 262144    Remaining
+Pre-edit and default       355668               100556             161588
+Headless                   359304               183828              78316
+Graphics                   359904               184260              77884
+
+Remaining RAM is arithmetic headroom before dynamic allocations and runtime
+stack high-water usage. These figures do not establish safe runtime margin.
+Mac in-process simulation drove the actual receiver with fake RPC, no SPI
+clock and no rearm gap. One-second trials committed 61 raw, 65 LZ4 and 54
+indexed test frames with zero reported errors. Includes 12 ms host guard.
+This is only a functional check. No on-device rate or RPC latency is implied.
+Phase 1.5A slow-rotation evidence averaged 38400 raw bytes, 14212 LZ4 bytes
+and 9588 indexed-gray LZ4 bytes. The new indexed palette format differs.
+
+Raw projections only, 82 data blocks + one commit poll per frame. Excludes
+startup, OS, encoding, driver overhead, SPI2 and drawing.
+Requested MHz    wire ms     ideal frames/s    with 1 ms gaps + 12 ms guard
+1                 339.97           2.94                2.30
+4                  84.99          11.77                5.56
+8                  42.50          23.53                7.27
+10                 34.00          29.41                7.75
+Requested clock need not equal actual SCK. Check CRC, counters, UART and
+sensor health at each rate before reducing the rearm guard. Stop on faults.
+No throughput, thermal, ADC, SPI2, real UART, concurrent inference, power
+or LCD results were collected on the UNO Q.
+
+STAGE ONLY / Mac shell, from the repository root
+
+set -e
+ROOT="$PWD"
+D="$ROOT/build/phase15"
+(cd "$D" && shasum -a 256 -c SHA256SUMS)
+M=$(mktemp -d /private/tmp/exo-spi3.XXXXXX)
+tar -xzf "$D/spi3-mcu.tar.gz" -C "$M"
+(cd "$M" && shasum -a 256 -c SHA256SUMS)
+arduino-cli core list
+arduino-cli board list --format json
+adb devices -l
+BOARD=arduino@symbiote.local
+APP=/home/arduino/survive-x-exo-v2
+S=$(ssh "$BOARD" 'mktemp -d /home/arduino/exo-spi3.XXXXXX')
+test -n "$S"
+echo "Keep these paths for rollback: $M and $S"
+scp "$D/spi3-host.tar.gz" "$BOARD:$S/"
+ssh "$BOARD" "set -e; cd '$S'; tar -xzf spi3-host.tar.gz; sha256sum -c SHA256SUMS; ln -s '$APP/data' data; ln -s '$APP/mission_control' mission_control; cat /sys/class/spidev/spidev0.0/device/uevent; ls -l /dev/spidev0.0; test -r /dev/spidev0.0; test -w /dev/spidev0.0; '$APP/.venv/bin/python' -c 'from arduino.router_bridge import Bridge; import exo_render.spi3'; systemctl is-active exo-v2.service"
+ssh "$BOARD" "cd '$APP' && tar -czf '$S/board-before.tar.gz' unoq_sketch build/unoq_sketch unoq_bridge.py wokwi/display_adapter.py && cd '$S' && sha256sum board-before.tar.gz > board-before.sha256"
+scp "$BOARD:$S/board-before.tar.gz" "$BOARD:$S/board-before.sha256" "$M/"
+(cd "$M" && shasum -a 256 -c board-before.sha256)
+ssh "$BOARD" 'arduino-cli core list; arduino-cli board list; journalctl --no-pager -u exo-v2.service -n 60'
+If a board build or permissions are missing, investigate before any upload.
+Do not change device permissions. Do not use sudo to run the benchmark.
+
+MANUAL UPLOAD / only after explicit authorization and recovery validation
+
+Use the same Mac shell and core arduino:zephyr 1.1.0. Select the USB entry
+matching the intended ADB serial and arduino:zephyr:unoq, using the exact
+port address printed by arduino-cli. Never infer it from the UART path.
+Confirm the loader matches the preserved core. Keep the board on USB.
+
+CORE="$HOME/Library/Arduino15/packages/arduino/hardware/zephyr/1.1.0"
+cmp "$CORE/firmwares/zephyr-arduino_uno_q_stm32u585xx.elf" "$M/recovery/core/zephyr-arduino_uno_q_stm32u585xx.elf"
+printf 'Verified UNO Q USB port address: '; read -r PORT
+test -n "$PORT" && test "$PORT" != /dev/ttyHS1
+ssh -t "$BOARD" 'sudo systemctl stop exo-v2.service'
+arduino-cli upload -v -p "$PORT" -b arduino:zephyr:unoq --input-dir "$M/headless" "$M/unoq_sketch" >"$M/headless-upload.log" 2>&1
+ssh -t "$BOARD" 'sudo systemctl start exo-v2.service'
+ssh "$BOARD" 'systemctl is-active exo-v2.service; curl -fsS http://127.0.0.1:8765/health'
+
+If upload fails, inspect the log and proceed to recovery. Do not retry an
+unidentified port. Wait for Router and service readiness before benchmarking.
+
+HEADLESS BENCHMARK / no LCD required, existing service running
+
+ssh "$BOARD" "cd '$S' && '$APP/.venv/bin/python' -m exo_render.spi_bench --seconds 15 --mhz 1 4 8 10 --gap-us 1000" >"$D/board-raw.jsonl"
+cat "$D/board-raw.jsonl"
+
+This uses a separate Router client without binding sx_event. The read-only
+sx_mag_telemetry probe samples the original UART path during SPI transfers.
+The benchmark reports requested rate, acknowledged encoded and decoded B/s,
+commit p95, errors, gaps, timeouts, driver faults and UART latency/errors.
+It abandons failed frames and polls to resync. Run longer only at clean rates.
+For example, if 1 MHz passes, test shorter gaps and then compression separately.
+
+ssh "$BOARD" "cd '$S' && '$APP/.venv/bin/python' -m exo_render.spi_bench --seconds 30 --mhz 1 --gap-us 500"
+ssh "$BOARD" "cd '$S' && make -C exo_render && '$APP/.venv/bin/python' -c 'from exo_render.spi3 import compressor; compressor()' && '$APP/.venv/bin/python' -m exo_render.spi_bench --seconds 15 --mhz 1 --gap-us 1000 --codecs"
+
+--codecs reruns raw first and skips compression at dirty rates. Requires
+native renderer headers and liblz4 already available on the board. No package
+install is performed. CLI output is JSON Lines. Bench mode refuses graphics
+firmware. Do not leave a benchmark process attached during a mode change.
+
+OPTIONAL GRAPHICS / separate explicit approval after clean raw results
+
+The example assumes a clean 1 MHz, 1000 us run. Compare the two Python
+files with the installed release before using the isolated service overlay.
+Use the service's existing venv, credentials, data and hardware configuration.
+The overlay affects only the service and lasts until removed or reboot.
+Do not proceed if live files include unrelated changes absent from the stage.
+
+ssh "$BOARD" "cd '$S' && make -C exo_render && test -d '$APP/exo_render' && test ! -e /run/systemd/system/exo-v2.service.d/85-exo-spi3.conf; diff -u '$APP/unoq_bridge.py' unoq_bridge.py; diff -u '$APP/wokwi/display_adapter.py' wokwi/display_adapter.py" || echo "Review differences and preconditions"
+ssh -t "$BOARD" 'sudo systemctl stop exo-v2.service'
+arduino-cli upload -v -p "$PORT" -b arduino:zephyr:unoq --input-dir "$M/graphics" "$M/unoq_sketch" >"$M/graphics-upload.log" 2>&1
+ssh "$BOARD" "cat > '$S/85-exo-spi3.conf'" <<EOF_SERVICE
+[Service]
+Environment=EXO_SPI3_GRAPHICS=1 EXO_SPI3_CODEC=raw EXO_SPI3_MHZ=1 EXO_SPI3_GAP_US=1000 EXO_SPI3_FPS=5
+BindReadOnlyPaths=$S/unoq_bridge.py:$APP/unoq_bridge.py $S/wokwi/display_adapter.py:$APP/wokwi/display_adapter.py $S/exo_render:$APP/exo_render
+EOF_SERVICE
+ssh -t "$BOARD" "sudo install -D -m 0644 '$S/85-exo-spi3.conf' /run/systemd/system/exo-v2.service.d/85-exo-spi3.conf && sudo systemctl daemon-reload && sudo systemctl start exo-v2.service"
+ssh "$BOARD" 'systemctl is-active exo-v2.service; journalctl -u exo-v2.service -n 40 --no-pager'
+
+Check ATLAS entry, rapid site changes, Back, PIN and sensor events on the
+physical device after reconnecting the LCD. The quality option accepts raw,
+lz4 and indexed. Keep raw until compressed results and memory are validated.
+
+RECOVERY / after explicit approval, using the verified pre-edit baseline
+
+Use the saved M and PORT. If the live known-good image differs, use its
+verified matching build, sketch and core instead. The following moves only
+the temporary drop-in created above. It assumes the original service was active.
+
+(cd "$M" && shasum -a 256 -c SHA256SUMS)
+ssh -t "$BOARD" "sudo systemctl stop exo-v2.service && if test -f /run/systemd/system/exo-v2.service.d/85-exo-spi3.conf; then sudo mv /run/systemd/system/exo-v2.service.d/85-exo-spi3.conf '$S/disabled.conf'; fi && sudo systemctl daemon-reload"
+arduino-cli upload -v -p "$PORT" -b arduino:zephyr:unoq --input-dir "$M/baseline" "$M/recovery/unoq_sketch" >"$M/recovery-upload.log" 2>&1
+ssh -t "$BOARD" 'sudo systemctl start exo-v2.service'
+ssh "$BOARD" 'systemctl is-active exo-v2.service; journalctl -u exo-v2.service -n 40 --no-pager; curl -fsS http://127.0.0.1:8765/health'
+
+Retain the upload transcripts. Verify live sx_event, sensor reporting, existing
+vector screens, pairing, navigation and PIN. Host rollback alone cannot restore
+MCU firmware. No command above was run against a live board in this delivery.
