@@ -1,0 +1,50 @@
+EXO hackathon release | USB ADB 1489185379
+
+Host dependencies: existing EXO Python virtual environment, GCC/G++ with
+C++17, make and existing EGL/GLES development headers. Raw textures have
+no image-loader dependency. Mission Control continues serving Lunar ATLAS.
+
+Stage from repository root on Mac. These commands create a versioned folder:
+set -e
+SERIAL=1489185379
+APP=/home/arduino/survive-x-exo-v2
+D="$PWD/build/hackathon"
+(cd "$D" && shasum -a 256 -c SHA256SUMS)
+STAGE=$(adb -s "$SERIAL" shell 'mkdir -p /home/arduino/exo-hackathon-stage && mktemp -d /home/arduino/exo-hackathon-stage/release.XXXXXX' | tr -d '\r')
+test -n "$STAGE"
+adb -s "$SERIAL" push "$D/exo-hackathon-host.tar.gz" "$D/SHA256SUMS" "$STAGE/"
+adb -s "$SERIAL" shell "set -e; cd '$STAGE'; sha256sum -c SHA256SUMS; mkdir host; cd host; tar -xzf ../exo-hackathon-host.tar.gz; sha256sum -c SHA256SUMS; make -C exo_render; sha256sum exo_render/libexo_gl.so > NATIVE-SHA256SUMS"
+echo "$STAGE"
+
+Activation and rollback require explicit approval. Run in the same Mac shell.
+Keep the verified build path and print the backup path for recovery. The
+application's calibration, runtime databases, service configuration and MCU
+stay outside the host overlay.
+
+PY="$APP/.venv/bin/python"
+HOST="$STAGE/host"
+BACKUP="$STAGE/previous"
+echo "Recovery backup $BACKUP"
+adb -s "$SERIAL" shell -t "sudo systemctl stop exo-v2.service"
+if ! adb -s "$SERIAL" shell "'$PY' '$HOST/deploy/unoq/hackathon_release.py' install '$HOST' '$APP' '$BACKUP'"; then
+  adb -s "$SERIAL" shell -t "sudo systemctl start exo-v2.service"
+  exit 1
+fi
+adb -s "$SERIAL" shell -t "sudo systemctl start exo-v2.service"
+adb -s "$SERIAL" shell 'for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/health && exit 0; sleep 1; done; exit 1'
+
+Rollback using that same BACKUP. This validates all original hashes and
+restores prior bytes, including the native library. Release-only files
+are removed. If the installation stopped before creating original.json,
+the installer made no runtime edits and the original service can start.
+
+adb -s "$SERIAL" shell -t "sudo systemctl stop exo-v2.service"
+adb -s "$SERIAL" shell "'$PY' '$HOST/deploy/unoq/hackathon_release.py' rollback '$HOST' '$APP' '$BACKUP'"
+adb -s "$SERIAL" shell -t "sudo systemctl start exo-v2.service"
+adb -s "$SERIAL" shell 'for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/health && exit 0; sleep 1; done; exit 1'
+
+Keep the Phase 2.1.1 recovery package outside the device. It includes a USB
+capture of the running host source and native library, service configuration,
+local board build artifacts and matching source. This release does not require
+an MCU upload. The archived Phase 2.1.1 MCU candidate was checksummed locally.
+No new live MCU flash read-back was performed.

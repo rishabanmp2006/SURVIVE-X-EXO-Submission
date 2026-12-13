@@ -1,0 +1,490 @@
+{
+  "schema_version": "exo-mission-v2",
+  "mission_id": "LUNA-01",
+  "title": "Autonomous Lunar Surface Research Operation",
+  "version": "2.0.0",
+  "revision": 1,
+  "classification": "FICTIONAL_ANALOGUE_DEMONSTRATION",
+  "safety_notice": "Fictional terrestrial analogue demonstration material for software engineering validation only. Not official NASA or flight-certified astronaut operating instructions.",
+  "description": "End-to-end fictional surface deployment of simulated environmental package SXP-01 near Shackleton Rim analogue zone, including instrument fault diagnostics and Earth-link contingency branching.",
+  "assigned_crew": ["CDR-ALPHA", "SPEC-BETA"],
+  "estimated_duration_min": 120,
+  "required_equipment": [
+    "Simulated Sensor Package SXP-01",
+    "Deployment Tripod Assembly",
+    "Calibration Target Plate",
+    "Handheld EXO Terminal"
+  ],
+  "resource_requirements": [
+    { "resource_type": "Simulated Battery Reserve", "minimum_quantity": 65.0, "unit": "%" },
+    { "resource_type": "Simulated EVA Time Margin", "minimum_quantity": 150.0, "unit": "min" }
+  ],
+  "objectives": [
+    "Verify mission documentation, equipment inventory, and simulated reserves prior to departure.",
+    "Navigate to assigned waypoint WP-SURV-01 using offline lunar coordinates.",
+    "Inspect simulated instrument SXP-01 and execute nominal deployment OR approved diagnostic contingency branch.",
+    "Record observations and store mission progress locally regardless of Earth communications availability.",
+    "Complete simulated return to Habitat Alpha Analogue and verify Black Box evidence."
+  ],
+  "waypoints": [
+    {
+      "waypoint_id": "WP-HAB-00",
+      "name": "Habitat Alpha Analogue",
+      "lunar_lat": -89.4500,
+      "lunar_lon": 124.2000,
+      "elevation_m": 12.0,
+      "description": "Starting habitat basecamp boundary (illustrative coordinates)."
+    },
+    {
+      "waypoint_id": "WP-SURV-01",
+      "name": "South Rim Survey Point 01",
+      "lunar_lat": -89.4385,
+      "lunar_lon": 124.2650,
+      "elevation_m": 28.5,
+      "description": "Designated research deployment site (illustrative coordinates)."
+    }
+  ],
+  "supporting_documents": [
+    {
+      "doc_id": "DOC-LUNA01-OPS",
+      "title": "LUNA-01 Analogue Deployment Brief (Fictional Demo)",
+      "scope": "MISSION_ONLY",
+      "summary": "Fictional operational sequence, waypoint references, and offline autonomy rules."
+    },
+    {
+      "doc_id": "DOC-LUNA01-INST",
+      "title": "Simulated Instrument SXP-01 Field Notes",
+      "scope": "MISSION_ONLY",
+      "summary": "Fictional inspection criteria, readiness declaration rules, and leveling tolerances."
+    },
+    {
+      "doc_id": "DOC-LUNA01-FAULT",
+      "title": "SXP-01 Fictional Diagnostic & Contingency Procedure",
+      "scope": "MISSION_ONLY",
+      "summary": "Approved fictional diagnostic isolation steps when FAULT_DETECTED is reported."
+    },
+    {
+      "doc_id": "DOC-LUNA01-RET",
+      "title": "Return & Habitat Closeout Analogue Checklist",
+      "scope": "MISSION_ONLY",
+      "summary": "Fictional habitat arrival, Black Box review, and operation closeout checklist."
+    }
+  ],
+  "contingency_procedures": [
+    {
+      "contingency_id": "CONT-SXP01-FAULT",
+      "title": "SXP-01 Simulated Sensor Fault Isolation",
+      "trigger_condition": "L01-P3-02 outcome == FAULT_DETECTED",
+      "steps": [
+        "1. Leave normal deployment task locked; do not power primary transmitter.",
+        "2. Inspect simulated bus connector seating and thermal shield alignment.",
+        "3. Execute approved diagnostic task L01-P3-03B and select DIAGNOSTIC_PASSED or DIAGNOSTIC_FAILED."
+      ],
+      "doc_refs": ["DOC-LUNA01-FAULT"]
+    },
+    {
+      "contingency_id": "CONT-SXP01-STOW",
+      "title": "SXP-01 Unrecoverable Fault Stowage Protocol",
+      "trigger_condition": "L01-P3-03B outcome == DIAGNOSTIC_FAILED",
+      "steps": [
+        "1. Abort instrument deployment at WP-SURV-01.",
+        "2. Secure simulated package SXP-01 in protective return case (task L01-P3-03D).",
+        "3. Log diagnostic observation and proceed directly to Phase 4 reporting."
+      ],
+      "doc_refs": ["DOC-LUNA01-FAULT"]
+    },
+    {
+      "contingency_id": "CONT-COMM-BLACKOUT",
+      "title": "Autonomous Earth Blackout Local Logging",
+      "trigger_condition": "L01-P4-03 outcome == COMM_BLACKOUT",
+      "steps": [
+        "1. Retain all telemetry and crew observations in local SQLite Black Box.",
+        "2. Execute offline storage task L01-P4-04B and defer Earth downlink until link recovery."
+      ],
+      "doc_refs": ["DOC-LUNA01-OPS"]
+    }
+  ],
+  "contingency_instructions": [
+    "If Earth communication drops, execute L01-P4-04B autonomous offline storage without halting surface procedures.",
+    "If SXP-01 fault is reported at WP-SURV-01, follow CONT-SXP01-FAULT instead of normal deployment."
+  ],
+  "phases": [
+    {
+      "phase_id": "PHASE-1",
+      "title": "Phase 1 — Mission Preparation",
+      "order": 1,
+      "description": "Objective briefing, document review, simulated equipment inventory, and resource confirmation."
+    },
+    {
+      "phase_id": "PHASE-2",
+      "title": "Phase 2 — Surface Navigation",
+      "order": 2,
+      "description": "Research waypoint identification, route review, and simulated arrival confirmation."
+    },
+    {
+      "phase_id": "PHASE-3",
+      "title": "Phase 3 — Research Deployment",
+      "order": 3,
+      "description": "Simulated instrument inspection, conditional deployment or fault diagnostics, and observations."
+    },
+    {
+      "phase_id": "PHASE-4",
+      "title": "Phase 4 — Reporting",
+      "order": 4,
+      "description": "Observation review, progress report preparation, and conditional Earth-link vs offline dispatch."
+    },
+    {
+      "phase_id": "PHASE-5",
+      "title": "Phase 5 — Return and Completion",
+      "order": 5,
+      "description": "Return check, simulated habitat arrival, Black Box audit, and operation closeout."
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "L01-P1-01",
+      "phase_id": "PHASE-1",
+      "title": "Review mission objectives",
+      "instructions": "Review LUNA-01 fictional analogue objectives, safety disclaimer, and offline execution boundaries.",
+      "prerequisites": [],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-HAB-00",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P1-02",
+      "phase_id": "PHASE-1",
+      "title": "Review supporting documentation",
+      "instructions": "Open DOC-LUNA01-OPS and DOC-LUNA01-INST in the Mission Document Library to verify procedure versions.",
+      "prerequisites": ["L01-P1-01"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-HAB-00",
+      "doc_refs": ["DOC-LUNA01-OPS", "DOC-LUNA01-INST"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P1-03",
+      "phase_id": "PHASE-1",
+      "title": "Confirm simulated equipment inventory",
+      "instructions": "Confirm SXP-01 unit, tripod assembly, calibration plate, and handheld terminal readiness.",
+      "prerequisites": ["L01-P1-02"],
+      "estimated_duration_min": 8,
+      "requires_crew_confirmation": true,
+      "requires_equipment_check": true,
+      "required_equipment": ["Simulated Sensor Package SXP-01", "Deployment Tripod Assembly"],
+      "waypoint_id": "WP-HAB-00",
+      "doc_refs": ["DOC-LUNA01-INST"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P1-04",
+      "phase_id": "PHASE-1",
+      "title": "Record simulated resource availability",
+      "instructions": "Verify simulated battery and EVA time reserves meet minimum thresholds and record a baseline observation.",
+      "prerequisites": ["L01-P1-03"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "requires_observation": true,
+      "observation_prompt": "Enter simulated reserve percentage and EVA margin.",
+      "waypoint_id": "WP-HAB-00",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P2-01",
+      "phase_id": "PHASE-2",
+      "title": "Identify assigned research waypoint",
+      "instructions": "Verify target waypoint WP-SURV-01 coordinates (-89.4385, 124.2650) and simulated heading.",
+      "prerequisites": ["L01-P1-04"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P2-02",
+      "phase_id": "PHASE-2",
+      "title": "Review destination information",
+      "instructions": "Review elevation (28.5 m illustrative) and South Rim slope notes prior to simulated traverse.",
+      "prerequisites": ["L01-P2-01"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P2-03",
+      "phase_id": "PHASE-2",
+      "title": "Confirm simulated arrival",
+      "instructions": "Confirm simulated arrival at WP-SURV-01 and log terrain/positioning status observation.",
+      "prerequisites": ["L01-P2-02"],
+      "estimated_duration_min": 14,
+      "requires_crew_confirmation": true,
+      "requires_observation": true,
+      "observation_prompt": "Record simulated arrival coordinates or positioning-loss note.",
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P3-01",
+      "phase_id": "PHASE-3",
+      "title": "Inspect simulated instrument",
+      "instructions": "Perform physical visual check of fictional SXP-01 housing, lens cover, and tripod mounting latch.",
+      "prerequisites": ["L01-P2-03"],
+      "estimated_duration_min": 6,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-INST"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P3-02",
+      "phase_id": "PHASE-3",
+      "title": "Record instrument readiness",
+      "instructions": "Declare simulated SXP-01 readiness outcome. READY unlocks normal deployment; FAULT_DETECTED activates approved diagnostic branch.",
+      "prerequisites": ["L01-P3-01"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-INST", "DOC-LUNA01-FAULT"],
+      "contingency_id": "CONT-SXP01-FAULT",
+      "expected_outcomes": ["READY", "FAULT_DETECTED"],
+      "conditional_rules": [
+        {
+          "when_outcome": "READY",
+          "unlock_tasks": ["L01-P3-03A"],
+          "mark_not_applicable_tasks": ["L01-P3-03B", "L01-P3-03C", "L01-P3-03D"]
+        },
+        {
+          "when_outcome": "FAULT_DETECTED",
+          "keep_locked_tasks": ["L01-P3-03A"],
+          "mark_not_applicable_tasks": ["L01-P3-03A"],
+          "unlock_tasks": ["L01-P3-03B"],
+          "activate_contingency_id": "CONT-SXP01-FAULT"
+        }
+      ]
+    },
+    {
+      "task_id": "L01-P3-03A",
+      "phase_id": "PHASE-3",
+      "title": "Execute normal deployment path",
+      "instructions": "Level tripod, remove SXP-01 dust cap, and confirm nominal simulated sensor startup.",
+      "prerequisites": ["L01-P3-02"],
+      "activation_condition": { "task_id": "L01-P3-02", "outcome": "READY" },
+      "estimated_duration_min": 10,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-INST"],
+      "expected_outcomes": ["COMPLETED"],
+      "required": false
+    },
+    {
+      "task_id": "L01-P3-03B",
+      "phase_id": "PHASE-3",
+      "title": "Run approved fault diagnostic branch",
+      "instructions": "Execute fictional SXP-01 diagnostic isolation per DOC-LUNA01-FAULT and select DIAGNOSTIC_PASSED or DIAGNOSTIC_FAILED.",
+      "prerequisites": ["L01-P3-02"],
+      "activation_condition": { "task_id": "L01-P3-02", "outcome": "FAULT_DETECTED" },
+      "estimated_duration_min": 10,
+      "requires_crew_confirmation": true,
+      "requires_observation": true,
+      "observation_prompt": "Document simulated fault symptom and connector check.",
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-FAULT"],
+      "contingency_id": "CONT-SXP01-FAULT",
+      "expected_outcomes": ["DIAGNOSTIC_PASSED", "DIAGNOSTIC_FAILED"],
+      "conditional_rules": [
+        {
+          "when_outcome": "DIAGNOSTIC_PASSED",
+          "unlock_tasks": ["L01-P3-03C"],
+          "mark_not_applicable_tasks": ["L01-P3-03D"]
+        },
+        {
+          "when_outcome": "DIAGNOSTIC_FAILED",
+          "unlock_tasks": ["L01-P3-03D"],
+          "mark_not_applicable_tasks": ["L01-P3-03C"],
+          "activate_contingency_id": "CONT-SXP01-STOW"
+        }
+      ],
+      "required": false
+    },
+    {
+      "task_id": "L01-P3-03C",
+      "phase_id": "PHASE-3",
+      "title": "Execute post-diagnostic recovery deployment",
+      "instructions": "Deploy SXP-01 under post-diagnostic verification mode and monitor simulated baseline stability.",
+      "prerequisites": ["L01-P3-03B"],
+      "activation_condition": { "task_id": "L01-P3-03B", "outcome": "DIAGNOSTIC_PASSED" },
+      "estimated_duration_min": 10,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-FAULT"],
+      "expected_outcomes": ["COMPLETED"],
+      "required": false
+    },
+    {
+      "task_id": "L01-P3-03D",
+      "phase_id": "PHASE-3",
+      "title": "Execute approved fault stowage contingency",
+      "instructions": "Per CONT-SXP01-STOW, power off simulated SXP-01, secure unit in protective return case, and skip live deployment.",
+      "prerequisites": ["L01-P3-03B"],
+      "activation_condition": { "task_id": "L01-P3-03B", "outcome": "DIAGNOSTIC_FAILED" },
+      "estimated_duration_min": 8,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-FAULT"],
+      "contingency_id": "CONT-SXP01-STOW",
+      "expected_outcomes": ["COMPLETED"],
+      "required": false
+    },
+    {
+      "task_id": "L01-P3-04",
+      "phase_id": "PHASE-3",
+      "title": "Record experimental observations",
+      "instructions": "Record simulated experiment or contingency stowage outcome notes into persistent mission memory.",
+      "prerequisites": ["L01-P3-02"],
+      "any_prerequisite_of": ["L01-P3-03A", "L01-P3-03C", "L01-P3-03D"],
+      "estimated_duration_min": 8,
+      "requires_crew_confirmation": true,
+      "requires_observation": true,
+      "observation_prompt": "Enter experimental readings or fault stowage summary.",
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-INST"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P4-01",
+      "phase_id": "PHASE-4",
+      "title": "Review recorded observations",
+      "instructions": "Verify all crew observations from Phase 1-3 are present in Mission Core and Black Box.",
+      "prerequisites": ["L01-P3-04"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P4-02",
+      "phase_id": "PHASE-4",
+      "title": "Prepare mission progress report",
+      "instructions": "Summarize deployment or contingency status for Earth Mission Control review.",
+      "prerequisites": ["L01-P4-01"],
+      "estimated_duration_min": 6,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P4-03",
+      "phase_id": "PHASE-4",
+      "title": "Review communication availability",
+      "instructions": "Inspect Simulation Controller Earth link status. Select COMM_AVAILABLE or COMM_BLACKOUT.",
+      "prerequisites": ["L01-P4-02"],
+      "estimated_duration_min": 4,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "contingency_id": "CONT-COMM-BLACKOUT",
+      "expected_outcomes": ["COMM_AVAILABLE", "COMM_BLACKOUT"],
+      "conditional_rules": [
+        {
+          "when_outcome": "COMM_AVAILABLE",
+          "unlock_tasks": ["L01-P4-04A"],
+          "mark_not_applicable_tasks": ["L01-P4-04B"]
+        },
+        {
+          "when_outcome": "COMM_BLACKOUT",
+          "unlock_tasks": ["L01-P4-04B"],
+          "mark_not_applicable_tasks": ["L01-P4-04A"],
+          "activate_contingency_id": "CONT-COMM-BLACKOUT"
+        }
+      ]
+    },
+    {
+      "task_id": "L01-P4-04A",
+      "phase_id": "PHASE-4",
+      "title": "Transmit progress summary over simulated link",
+      "instructions": "Confirm simulated progress packet transmission while Earth communication link is nominal.",
+      "prerequisites": ["L01-P4-03"],
+      "activation_condition": { "task_id": "L01-P4-03", "outcome": "COMM_AVAILABLE" },
+      "estimated_duration_min": 4,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "expected_outcomes": ["COMPLETED"],
+      "required": false
+    },
+    {
+      "task_id": "L01-P4-04B",
+      "phase_id": "PHASE-4",
+      "title": "Store offline progress report locally",
+      "instructions": "Earth link is in simulated blackout; persist progress report locally in SQLite and Black Box per CONT-COMM-BLACKOUT.",
+      "prerequisites": ["L01-P4-03"],
+      "activation_condition": { "task_id": "L01-P4-03", "outcome": "COMM_BLACKOUT" },
+      "estimated_duration_min": 4,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-OPS"],
+      "contingency_id": "CONT-COMM-BLACKOUT",
+      "expected_outcomes": ["COMPLETED"],
+      "required": false
+    },
+    {
+      "task_id": "L01-P5-01",
+      "phase_id": "PHASE-5",
+      "title": "Review approved return requirements",
+      "instructions": "Confirm return route to Habitat Alpha Analogue (WP-HAB-00) and verify tools stowed.",
+      "prerequisites": ["L01-P4-03"],
+      "any_prerequisite_of": ["L01-P4-04A", "L01-P4-04B"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-SURV-01",
+      "doc_refs": ["DOC-LUNA01-RET"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P5-02",
+      "phase_id": "PHASE-5",
+      "title": "Confirm simulated habitat arrival",
+      "instructions": "Confirm simulated arrival at WP-HAB-00 and clear surface traverse status.",
+      "prerequisites": ["L01-P5-01"],
+      "estimated_duration_min": 14,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-HAB-00",
+      "doc_refs": ["DOC-LUNA01-RET"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P5-03",
+      "phase_id": "PHASE-5",
+      "title": "Review mission event history",
+      "instructions": "Inspect Black Box mission timeline to confirm all Phase 1-5 transitions and observations are recorded.",
+      "prerequisites": ["L01-P5-02"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-HAB-00",
+      "doc_refs": ["DOC-LUNA01-RET"],
+      "expected_outcomes": ["COMPLETED"]
+    },
+    {
+      "task_id": "L01-P5-04",
+      "phase_id": "PHASE-5",
+      "title": "Complete LUNA-01 operation",
+      "instructions": "Confirm final LUNA-01 analogue closeout and archive mission evidence.",
+      "prerequisites": ["L01-P5-03"],
+      "estimated_duration_min": 5,
+      "requires_crew_confirmation": true,
+      "waypoint_id": "WP-HAB-00",
+      "doc_refs": ["DOC-LUNA01-RET"],
+      "expected_outcomes": ["COMPLETED"]
+    }
+  ]
+}

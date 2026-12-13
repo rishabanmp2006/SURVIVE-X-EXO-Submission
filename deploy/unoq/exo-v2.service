@@ -1,0 +1,52 @@
+[Unit]
+Description=SURVIVE-X: EXO V2 Handheld System (Arduino UNO Q)
+After=network.target arduino-router.service
+Wants=arduino-router.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=arduino
+Group=arduino
+SupplementaryGroups=arduino-router
+WorkingDirectory=/home/arduino/survive-x-exo-v2
+
+Environment=PYTHONUNBUFFERED=1
+Environment="EXO_SERVICE_MEMORY_MAX=2 GiB"
+MemoryMax=2G
+MemorySwapMax=0
+OOMPolicy=continue
+Environment=SURVIVEX_HOME=/home/arduino/survive-x-exo-v2
+Environment=SURVIVEX_MODEL=/home/arduino/survive-x-exo-v2/models/LFM2.5-1.2B-Instruct-Q4_K_M.gguf
+Environment=SURVIVEX_LLAMA_SERVER=/home/arduino/llama.cpp/build/bin/llama-server
+Environment=SURVIVEX_AI_THREADS=4
+Environment=SURVIVEX_AI_BATCH_THREADS=4
+Environment=SURVIVEX_AI_CTX_SIZE=1024
+Environment=SURVIVEX_AI_BATCH_SIZE=64
+Environment=SURVIVEX_AI_UBATCH_SIZE=32
+Environment=SURVIVEX_AI_PARALLEL=1
+
+ExecStartPre=/usr/bin/timeout 60 /bin/sh -c 'until test -S /var/run/arduino-router.sock; do sleep 1; done'
+
+ExecStart=/home/arduino/survive-x-exo-v2/.venv/bin/python -u /home/arduino/survive-x-exo-v2/unoq_app.py \
+ --model /home/arduino/survive-x-exo-v2/models/LFM2.5-1.2B-Instruct-Q4_K_M.gguf \
+ --llama-server /home/arduino/llama.cpp/build/bin/llama-server \
+ --database /home/arduino/survive-x-exo-v2/places_bengaluru.db \
+ --waypoints /home/arduino/survive-x-exo-v2/waypoints.json \
+ --compass-calibration /home/arduino/survive-x-exo-v2/calibration/bench_compass_cal.json \
+ --touch-calibration /home/arduino/survive-x-exo-v2/calibration/touch_cal_v612.json \
+ --joy-calibration /home/arduino/survive-x-exo-v2/calibration/joy_cal.json \
+ --declination=-1.07 \
+ --web-port 8765 \
+ --ui-metrics
+
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=20
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Echo Link · Mission terminal</title><link rel="stylesheet" href="/assets/app.css"><script defer src="/assets/report.js"></script><script defer src="/assets/terminal.js"></script></head>
+<body class="terminal-layout"><main class="terminal"><header><small>SURVIVE-X EXO</small><h1>Echo Link</h1><h2 id="identity">Mission terminal</h2></header>
+<p role="status" id="notice">Connecting to the local handheld…</p><div hidden id="workspace">
+<section class="panel"><h2>Communication Status</h2><p id="contact"></p><small>Local endpoint availability monitor</small></section>
+<details class="panel" id="composer"><summary>Write a message or attach a report</summary><form id="compose"><label>Destination<select name="recipient"></select></label>
+<label>Packet<select name="type"><option>Message</option><option>Mission status</option><option>Emergency</option></select></label>
+<label id="category" hidden>Incident category<select name="category"></select></label>
+<label id="crew" hidden>Manually reported crew status<input maxlength="500" name="crew"></label>
+<label>Message or crew notes<textarea maxlength="500" name="notes"></textarea></label><button class="primary" id="prepare">Send or queue</button></form>
+<div id="preview"></div><button id="confirm" hidden>Confirm and queue report</button></details>
+<section class="panel"><h2>Messages and reports</h2><div id="messages"></div><button id="newer">Newer</button><button id="older">Older</button></section>
+<details><summary>Fictional LUNA-01 blackout demonstration</summary><ol>
+<li>Authorize Mission Control, then close its terminal. Keep the Crew terminal open.</li>
+<li>Wait for the local heartbeat timeout. On the handheld use Resource Guard → Power → Simulate, then complete an available Mission AI task and open a Contingency incident.</li>
+<li>Preview and confirm an Emergency Beacon to Control. Check that it stays queued.</li>
+<li>Open Connect → Offline data QR, preview the status, confirm public display and scan with a nearby phone.</li>
+<li>Reopen the original Control terminal, review the emergency and recovery cards, acknowledge each and check the timeline.</li></ol></details>
+<details class="panel"><summary>Communication history</summary><ol id="timeline"></ol></details></div></main></body></html>
